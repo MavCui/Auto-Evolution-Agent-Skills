@@ -112,4 +112,4 @@ When an external API call fails, return cached data instead of crashing.
 
 ## Questions?
 
-Open an issue on the [main repository](https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills).
+Open an issue on the [main repository](https://github.com/MavCui/Auto-Evolution-Agent-Skills).

@@ -119,7 +119,7 @@ Auto-Evolution 改变了这一点。它赋予你的 AI 助手持久的记忆，�
 ### 第一步：安装（30秒）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
+curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
 ```
 
 <details>
@@ -127,7 +127,7 @@ curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Ski
 
 ```bash
 # 克隆仓库
-git clone https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills.git
+git clone https://github.com/MavCui/Auto-Evolution-Agent-Skills.git
 
 # 复制到你的项目
 cp -r Auto-Evolution-Agent-Skills/skills/evolution your-project/.claude/skills/
@@ -388,7 +388,7 @@ MIT License — 详见 [LICENSE](LICENSE)。
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
 </p>

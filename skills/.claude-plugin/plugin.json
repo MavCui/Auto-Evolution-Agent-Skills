@@ -4,9 +4,9 @@
   "description": "Event-sourced auto-evolution layer for Agent Skills. Tracks usage and failures, drafts learnings, queues validation, and produces evidence-based improvement suggestions.",
   "author": {
     "name": "Auto-Evolution",
-    "url": "https://github.com/ZhanlinCui"
+    "url": "https://github.com/MavCui"
   },
-  "repository": "https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills",
+  "repository": "https://github.com/MavCui/Auto-Evolution-Agent-Skills",
   "license": "MIT",
   "keywords": [
     "agent",

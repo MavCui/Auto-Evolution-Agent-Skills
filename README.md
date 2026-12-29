@@ -119,7 +119,7 @@ See your agent's evolution in real-time:
 ### Step 1: Install (30 seconds)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
+curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
 ```
 
 <details>
@@ -127,7 +127,7 @@ curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Ski
 
 ```bash
 # Clone repository
-git clone https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills.git
+git clone https://github.com/MavCui/Auto-Evolution-Agent-Skills.git
 
 # Copy to your project
 cp -r Auto-Evolution-Agent-Skills/skills/evolution your-project/.claude/skills/
@@ -389,7 +389,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
-  <a href="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
+  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
 </p>

@@ -1,12 +1,12 @@
 #!/bin/bash
 #
 # Auto-Evolution Agent Skills Installer
-# https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills
+# https://github.com/MavCui/Auto-Evolution-Agent-Skills
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
-#   curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --target /path/to/project
+#   curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
+#   curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --target /path/to/project
 #
 
 set -e
@@ -15,7 +15,7 @@ set -e
 # Configuration
 # ============================================================================
 
-REPO_URL="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills"
+REPO_URL="https://github.com/MavCui/Auto-Evolution-Agent-Skills"
 BRANCH="main"
 TARGET_DIR=""
 WITH_HOOKS=false
@@ -156,7 +156,7 @@ download_skills() {
     TEMP_DIR=$(mktemp -d)
     trap "rm -rf $TEMP_DIR" EXIT
 
-    local ZIP_URL="https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills/archive/refs/heads/${BRANCH}.zip"
+    local ZIP_URL="https://github.com/MavCui/Auto-Evolution-Agent-Skills/archive/refs/heads/${BRANCH}.zip"
 
     if command -v curl &> /dev/null && command -v unzip &> /dev/null; then
         if curl -fsSL "$ZIP_URL" -o "$TEMP_DIR/auto-evolution.zip" 2>/dev/null; then
@@ -279,12 +279,12 @@ print_summary() {
         echo "  4. View dashboard: open evolution/reports/dashboard.html"
     else
         echo "  1. Enable hooks for full auto-evolution:"
-        echo "     curl -fsSL https://raw.githubusercontent.com/ZhanlinCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks --target $TARGET_DIR"
+        echo "     curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks --target $TARGET_DIR"
         echo ""
         echo "  2. Or use manually by asking Claude to read evolution/SKILL.md"
     fi
     echo ""
-    echo -e "  ${BOLD}Documentation:${NC} https://github.com/ZhanlinCui/Auto-Evolution-Agent-Skills"
+    echo -e "  ${BOLD}Documentation:${NC} https://github.com/MavCui/Auto-Evolution-Agent-Skills"
     echo ""
 }
 
