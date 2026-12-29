@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="Auto-Evolution" width="120" />
+  <img src="./assets/readme-cover.webp" alt="Auto-Evolution: a nautilus shell with its newest chamber in coral" width="100%">
 </p>
 
 <h1 align="center">Auto-Evolution</h1>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="Auto-Evolution" width="120" />
+  <img src="./assets/readme-cover-zh.webp" alt="Auto-Evolution：鹦鹉螺，最新的一格是珊瑚色" width="100%">
 </p>
 
 <h1 align="center">Auto-Evolution</h1>
