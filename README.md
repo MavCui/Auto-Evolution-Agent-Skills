@@ -1,395 +1,176 @@
 <p align="center">
-  <img src="./assets/readme-cover.webp" alt="Auto-Evolution: a nautilus shell with its newest chamber in coral" width="100%">
+  <img src="./assets/readme-cover.webp" alt="Auto-Evolution: a nautilus whose newest chamber is coral" width="100%">
 </p>
 
-<h1 align="center">Auto-Evolution</h1>
+# Auto-Evolution
+
+**English** · [中文](README.zh.md)
+
+**Your agent fixed this last Tuesday. Give it a way to remember.**
+
+A nautilus adds one chamber at a time and never discards the old ones. Auto-Evolution does the same for Claude Code: when a command fails, the scene is saved to a draft. You add the cause and the fix. The draft becomes a skill the agent can read next time.
+
+It is a set of shell scripts and Markdown files. No server, no database, and nothing leaves your machine.
 
 <p align="center">
-  <strong>Memory-Driven Self-Evolution for AI Agent Skills</strong>
+  <img src="./assets/figure-evolution.svg" alt="Five steps from failure to skill, drawn beside a nautilus shell. Scripts do the first three: capture the command and error in episodes.jsonl, write a draft with blanks to fill, and list repeated work at session end. A person does the last two: judge the cause, and keep the result in the community folder." width="100%">
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Version-2.0.0-blue.svg" alt="Version"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Claude_Code-Compatible-8A2BE2.svg" alt="Claude Code"></a>
-  <a href="#"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome"></a>
-</p>
+## What a failure leaves behind
 
-<p align="center">
-  <a href="README.md">English</a> •
-  <a href="README.zh.md">中文</a>
-</p>
+A build fails right after the agent read a skill called `api/retry.md`. This is the draft it leaves, shortened:
 
+```markdown
+---
+name: auto-error-20261229-075517
+type: error
+skill_context: api/retry.md
+status: pending
 ---
 
-## 💡 The Story
+# Error: error TS2532: Object is possibly undefined.
 
-> *"I've fixed this exact error three times this week. Why doesn't my AI assistant remember?"*
+## Command
+npm run build
+Exit code: 2
 
-Every developer has been there. You spend 30 minutes debugging an issue, finally fix it, and move on. Two days later, you hit the same problem — and your AI assistant has completely forgotten how you solved it.
+## Context
+- Last skill used: api/retry.md
 
-**Your AI is smart, but it has no memory.**
-
-Auto-Evolution changes that. It gives your AI agent a persistent memory that learns from every interaction, detects patterns in your work, and evolves into a smarter assistant over time.
-
+## Analysis
+- **Symptom**: TODO - describe what happened
+- **Cause**: TODO - explain why
+- **Fix**: TODO - how to resolve
 ```
-Week 1:  You fix TypeError #1 → Agent forgets
-Week 2:  You fix TypeError #2 → Agent forgets  
-Week 3:  You fix TypeError #3 → Agent forgets
 
-With Auto-Evolution:
-Week 1:  You fix TypeError #1 → Agent remembers
-Week 2:  You fix TypeError #2 → Agent notices pattern
-Week 3:  TypeError #3 → Agent: "I've seen this before. Here's the fix."
-```
+The machine records what it can observe: the command, the output, and the last skill in use. It leaves the cause blank, because that is the part it cannot know. You fill it in, or ask Claude to propose an answer and check it.
 
----
+## Three kinds of memory
 
-## 🎯 Problems We Solve
+| | Holds | Written by |
+|---|---|---|
+| **Episodes** | What happened: skills opened, commands run, failures | The hooks, one line per event |
+| **Patterns** | What keeps happening | Claude, when you run `/evolve` |
+| **Skills** | What to do about it | You and Claude, from a draft |
 
-| Problem | Without Auto-Evolution | With Auto-Evolution |
-|---------|----------------------|---------------------|
-| **Repeated errors** | Fix the same bug multiple times | Agent learns from first fix |
-| **Lost knowledge** | Solutions disappear after session | Patterns persist across sessions |
-| **No personalization** | Generic responses every time | Agent adapts to your workflow |
-| **Manual documentation** | You document everything yourself | Auto-generated skill drafts |
-| **Blind spots** | No visibility into what works | Dashboard shows what's effective |
+Each step up is a judgement, so each step up needs a person.
 
----
+## Set it up
 
-## ✨ Key Features
+You need Claude Code, Bash and `jq`.
 
-<table>
-<tr>
-<td width="50%">
-
-### 🧠 Three-Layer Memory
-Inspired by human cognition:
-- **Episodic**: Raw events (7 days)
-- **Semantic**: Patterns (30 days)  
-- **Procedural**: Skills (permanent)
-
-</td>
-<td width="50%">
-
-### ⚡ Pattern Detection
-Automatically identifies:
-- Repeated workflows
-- Common error solutions
-- Frequently used techniques
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 📊 Visual Dashboard
-Real-time visualization of:
-- Skill usage heatmap
-- Detected patterns
-- Evolution progress
-
-</td>
-<td width="50%">
-
-### 🔄 Quality Gates
-Only validated knowledge gets promoted:
-- 3+ occurrences → detected
-- Validation → approved
-- Usage → permanent skill
-
-</td>
-</tr>
-</table>
-
----
-
-## 📊 Visual Dashboard
-
-See your agent's evolution in real-time:
-
-<p align="center">
-  <img src="docs/dashboard-preview.png" alt="Dashboard Preview" width="800" />
-</p>
-
----
-
-## 🚀 Quick Start
-
-### Step 1: Install (30 seconds)
+**1. Install into your project**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
+curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash
 ```
 
-<details>
-<summary>📦 Alternative: Manual Installation</summary>
+**2. Add the adapter.** Claude Code sends each event as [JSON on standard input](https://code.claude.com/docs/en/hooks), while the capture script expects arguments. Save this as `.claude/skills/evolution/hooks/stdin.sh`:
 
 ```bash
-# Clone repository
-git clone https://github.com/MavCui/Auto-Evolution-Agent-Skills.git
+#!/bin/bash
+# Claude Code sends each event as JSON on stdin. This turns it into arguments.
+here="$(cd "$(dirname "$0")" && pwd)"
+event="$(cat)"
+get() { jq -r "$1 // empty" <<<"$event"; }
 
-# Copy to your project
-cp -r Auto-Evolution-Agent-Skills/skills/evolution your-project/.claude/skills/
-
-# Make hooks executable
-chmod +x your-project/.claude/skills/evolution/hooks/*.sh
+case "$(get .hook_event_name)" in
+  PreToolUse)
+    bash "$here/capture.sh" "$(get .tool_name)" "$(jq -c .tool_input <<<"$event")" ;;
+  PostToolUse)
+    bash "$here/capture.sh" post-bash "" 0 ;;
+  PostToolUseFailure)
+    error="$(get .error)"
+    code="$(sed -nE '1s/^Exit code ([0-9]+).*/\1/p' <<<"$error")"
+    [ -n "$code" ] && error="$(tail -n +2 <<<"$error")"
+    bash "$here/capture.sh" post-bash "$error" "${code:-1}" ;;
+  SessionEnd)
+    bash "$here/reflect.sh" ;;
+esac
 ```
 
-</details>
-
-### Step 2: Configure Hooks
-
-Add to your `.claude/settings.json`:
+**3. Register it** in `.claude/settings.json`:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      {
-        "matcher": "Read|Write|Edit|Bash",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/capture.sh \"$TOOL_NAME\" \"$TOOL_INPUT\""}]
-      }
+      { "matcher": "Read|Write|Edit|Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
     ],
     "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/capture.sh post-bash \"$TOOL_OUTPUT\" \"$EXIT_CODE\""}]
-      }
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
     ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/reflect.sh"}]
-      }
+    "PostToolUseFailure": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh", "timeout": 10 }] }
     ]
   }
 }
 ```
 
-### Step 3: Work Normally
+This replaces the bundled `settings.example.json`, which passes shell variables that Claude Code does not set.
 
-That's it! Just use Claude Code as you always do. Auto-Evolution works silently in the background.
-
-### Step 4: Watch It Evolve
+**4. Start clean.** The repository ships with sample events so the dashboard has something to show. Empty them before your first session:
 
 ```bash
-# Open the dashboard
-open .claude/skills/evolution/reports/dashboard.html
+: > .claude/skills/evolution/memory/episodes.jsonl
+echo '{"patterns": [], "updated": ""}' > .claude/skills/evolution/memory/patterns.json
 ```
 
----
+## Living with it
 
-## 📖 Usage Guide
+Work as usual. When you want to look back, ask:
 
-### Automatic Mode (Default)
+| Say | You get |
+|---|---|
+| `/retrospective` | A review of what the session taught you |
+| `/evolve` | Drafts and patterns turned into a proposed skill |
+| `/dashboard` | The memory, drawn as a page |
 
-Once installed, everything happens automatically:
+These are instructions in [`SKILL.md`](skills/evolution/SKILL.md) that Claude follows, not separate programs.
 
-| What Happens | When | Result |
-|--------------|------|--------|
-| Skill usage tracked | You read any `.md` skill file | Recorded in episodic memory |
-| Errors captured | Bash command fails | Error + context saved |
-| Patterns detected | Same action 3+ times | Pattern hypothesis created |
-| Insights generated | Session ends | Draft + suggestions created |
+<details>
+<summary><strong>See the dashboard</strong> (sample data)</summary>
 
-### Manual Commands
+<p align="center">
+  <img src="docs/dashboard-preview.png" alt="Dashboard with sample data: 9 skills used, 40 episodes, 5 patterns, and lists of recent activity and suggestions" width="800">
+</p>
 
-| Command | What It Does | Example |
-|---------|--------------|---------|
-| `/retrospective` | Generate session review | "What did I learn today?" |
-| `/evolve` | Promote pattern to skill | "Save this fix as a skill" |
-| `/dashboard` | Open visual dashboard | "Show my evolution" |
+</details>
 
-### Example Session
+<details>
+<summary><strong>What is on disk</strong></summary>
 
-```
-You: Fix this TypeScript error: "Object is possibly undefined"
-
-Agent: [fixes with optional chaining]
-
---- After 3 similar fixes ---
-
-Agent: 💡 I noticed you've fixed "possibly undefined" errors 3 times 
-       using optional chaining. Want me to save this as a reusable pattern?
-
-You: Yes, create a skill for it
-
-Agent: ✅ Created: community/typescript-optional-chaining.md
-       Next time, I'll suggest this pattern immediately.
-```
-
----
-
-## 🧠 How It Works
-
-### The Evolution Loop
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                                                                  │
-│    📝 CAPTURE           🔍 ANALYZE           🚀 EVOLVE          │
-│    ───────────          ──────────           ─────────          │
-│    Tool usage     →     Find patterns   →    Create skills      │
-│    Errors         →     Detect repeats  →    Promote drafts     │
-│    Commands       →     Score success   →    Retire failures    │
-│                                                                  │
-│                         🧠 MEMORY                                │
-│                         ─────────                                │
-│                    Episodic → Semantic → Procedural              │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Three-Layer Memory
-
-| Layer | What It Stores | Retention | Example |
-|-------|---------------|-----------|---------|
-| **Episodic** | Raw events | 7 days | "Used layout.md at 14:32" |
-| **Semantic** | Patterns | 30 days | "Grid layouts need Flow + Sizing" |
-| **Procedural** | Skills | Permanent | `responsive-grid-pattern.md` |
-
-### Quality Gates
-
-Knowledge must prove itself before becoming permanent:
-
-```
-[Detected]  ──3+ occurrences──▶  [Draft]  ──validated──▶  [Approved]  ──used──▶  [Skill]
-     │                              │                          │                    │
-   Pattern                    Auto-generated              Human/AI               Permanent
-   noticed                    documentation               verified               knowledge
-```
-
----
-
-## ⚙️ Configuration
-
-All settings in `evolution/config.json`:
-
-```json
-{
-  "memory": {
-    "episodic_ttl_days": 7,      // How long to keep raw events
-    "semantic_ttl_days": 30,     // How long to keep patterns
-    "pattern_threshold": 3       // Occurrences needed to detect pattern
-  },
-  "evolution": {
-    "auto_draft_on_error": true,        // Create draft when errors occur
-    "auto_pattern_detection": true,     // Automatically detect patterns
-    "require_validation": true          // Require validation before promotion
-  }
-}
-```
-
----
-
-## 📁 Project Structure
-
-```
+```text
 .claude/skills/evolution/
-│
-├── 📄 SKILL.md                 # Entry point & documentation
-├── ⚙️ config.json              # All configuration
-│
-├── 🧠 memory/                  # Three-layer memory system
-│   ├── episodes.jsonl          # Layer 1: Raw events
-│   ├── patterns.json           # Layer 2: Detected patterns
-│   └── drafts/                 # Layer 3: Skill candidates
-│
-├── 🪝 hooks/                   # Event capture system
-│   ├── capture.sh              # Pre/post tool hooks
-│   ├── reflect.sh              # Session-end analysis
-│   └── lib.sh                  # Shared utilities
-│
-├── 📊 reports/                 # Visualization & reports
-│   ├── dashboard.html          # Visual dashboard
-│   ├── improvements.md         # Suggestions
-│   └── sessions/               # Session reports
-│
-├── 📝 templates/               # Skill templates
-│   ├── skill.md                # General skill template
-│   └── error.md                # Error solution template
-│
-└── 🌍 community/               # Your contributed skills
-    └── README.md               # Contribution guide
+├── SKILL.md            entry point for Claude
+├── config.json         capture settings
+├── hooks/              capture.sh, reflect.sh, lib.sh
+├── memory/
+│   ├── episodes.jsonl  raw events
+│   ├── patterns.json   recurring behaviour
+│   └── drafts/         waiting for your judgement
+├── reports/            session reports, dashboard.html
+├── templates/          skill.md, error.md
+└── community/          skills you kept
 ```
 
----
-
-## 🤝 Contributing
-
-### Share Your Patterns
-
-Discovered a useful pattern? Share it with the community:
-
-1. Create `community/{your-handle}-{pattern-name}.md`
-2. Use templates from `templates/`
-3. Submit a PR
-
-### Quality Checklist
-
-- ✅ Solves a real, repeatable problem
-- ✅ Includes trigger scenarios ("Use when...")
-- ✅ Has tested, concrete examples
-- ✅ No project-specific hardcoded values
-
----
-
-## 🗺️ Roadmap
-
-- [x] **v2.0** — Three-layer memory system
-- [x] **v2.0** — Visual dashboard
-- [x] **v2.0** — Pattern detection
-- [ ] **v2.1** — Cross-project knowledge sync
-- [ ] **v2.2** — LLM-as-judge validation
-- [ ] **v2.3** — Community knowledge federation
-
----
-
-## ❓ FAQ
-
-<details>
-<summary><strong>Does it work with other AI assistants?</strong></summary>
-
-Currently optimized for Claude Code, but the architecture is designed to be portable. Contributions for other platforms welcome!
-
 </details>
 
-<details>
-<summary><strong>Where is data stored?</strong></summary>
+## Know before you rely on it
 
-All data stays local in your project's `.claude/skills/evolution/memory/` directory. No data is sent externally.
+- **Drafts contain command output.** Read them before you commit; an error message can include a token or a path.
+- **An empty search counts as a failure until you fix one setting.** The bundled filter does not match. In `config.json`, set `"ignore_command_patterns": "(^| )(rg|grep|test)( |$)"` and searches that find nothing stop creating drafts.
+- **Nothing expires by itself.** The retention periods in `config.json` describe the intended policy. No script deletes old events yet.
+- **`improvements.md` may be missing.** The session report is always written first. The suggestions file is skipped when every failure is already linked to a skill.
 
-</details>
+## Next
 
-<details>
-<summary><strong>How much overhead does it add?</strong></summary>
+Cross-project sync, model-assisted validation and shared community knowledge are planned. To contribute a skill, follow the [community guide](skills/evolution/community/README.md). The design is described in [ARCHITECTURE.md](skills/evolution/ARCHITECTURE.md).
 
-Minimal. Hooks are shell scripts that append to JSONL files. Pattern detection only runs at session end.
-
-</details>
-
-<details>
-<summary><strong>Can I disable it temporarily?</strong></summary>
-
-Yes, just remove the hooks from `.claude/settings.json`. Your memory data is preserved.
-
-</details>
-
----
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">
-  <strong>Stop re-solving. Start evolving.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
-</p>
+[MIT](LICENSE)

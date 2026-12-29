@@ -2,393 +2,175 @@
   <img src="./assets/readme-cover-zh.webp" alt="Auto-Evolution：鹦鹉螺，最新的一格是珊瑚色" width="100%">
 </p>
 
-<h1 align="center">Auto-Evolution</h1>
+# Auto-Evolution
+
+[English](README.md) · **中文**
+
+**这个错误，Agent 上周二刚修过。给它一个记住的办法。**
+
+鹦鹉螺每长大一次，就多一格，旧的从不丢掉。Auto-Evolution 让 Claude Code 也这样积累：命令失败时，现场自动存成草稿；你补上原因和修法；草稿成为技能，下次 Agent 可以直接读到。
+
+它只有几个 shell 脚本和 Markdown 文件。没有服务器，没有数据库，数据不离开你的电脑。
 
 <p align="center">
-  <strong>记忆驱动的 AI Agent 技能自进化系统</strong>
+  <img src="./assets/figure-evolution-zh.svg" alt="从失败到技能的五步，配一只鹦鹉螺。前三步由脚本完成：把命令和报错记入 episodes.jsonl，写成留有空白的草稿，会话结束时指出重复的事。后两步由你完成：判断原因，把结论存进 community 目录。" width="100%">
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Version-2.0.0-blue.svg" alt="Version"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Claude_Code-兼容-8A2BE2.svg" alt="Claude Code"></a>
-  <a href="#"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome"></a>
-</p>
+## 一次失败会留下什么
 
-<p align="center">
-  <a href="README.md">English</a> •
-  <a href="README.zh.md">中文</a>
-</p>
+Agent 刚读过技能 `api/retry.md`，构建就失败了。它会留下这样一份草稿（有删节）：
 
+```markdown
+---
+name: auto-error-20261229-075517
+type: error
+skill_context: api/retry.md
+status: pending
 ---
 
-## 💡 故事
+# Error: error TS2532: Object is possibly undefined.
 
-> *"这个错误我这周已经修了三次了。为什么我的 AI 助手就是记不住？"*
+## Command
+npm run build
+Exit code: 2
 
-每个开发者都经历过这种情况。你花了 30 分钟调试一个问题，终于修好了，然后继续工作。两天后，你又遇到了同样的问题——而你的 AI 助手已经完全忘记了你是怎么解决的。
+## Context
+- Last skill used: api/retry.md
 
-**你的 AI 很聪明，但它没有记忆。**
-
-Auto-Evolution 改变了这一点。它赋予你的 AI 助手持久的记忆，从每次交互中学习，检测你工作中的模式，并随着时间推移进化成更智能的助手。
-
+## Analysis
+- **Symptom**: TODO - describe what happened
+- **Cause**: TODO - explain why
+- **Fix**: TODO - how to resolve
 ```
-第1周:  你修复 TypeError #1 → Agent 遗忘
-第2周:  你修复 TypeError #2 → Agent 遗忘
-第3周:  你修复 TypeError #3 → Agent 遗忘
 
-使用 Auto-Evolution:
-第1周:  你修复 TypeError #1 → Agent 记住
-第2周:  你修复 TypeError #2 → Agent 发现模式
-第3周:  遇到 TypeError #3 → Agent: "我见过这个问题，解决方法是..."
-```
+机器只记它看得见的：命令、输出、最后用到的技能。原因那一栏空着，因为它无从知道。你可以自己写，也可以让 Claude 先提出一个答案，由你核对。
 
----
+## 三层记忆
 
-## 🎯 解决的问题
+| | 存什么 | 谁来写 |
+|---|---|---|
+| **事件** | 发生了什么：读过的技能、跑过的命令、失败 | 钩子脚本，每件事一行 |
+| **模式** | 什么在反复发生 | 你运行 `/evolve` 时，由 Claude 整理 |
+| **技能** | 遇到了该怎么做 | 你和 Claude，从草稿改写 |
 
-| 问题 | 没有 Auto-Evolution | 有 Auto-Evolution |
-|------|---------------------|-------------------|
-| **重复错误** | 多次修复同一个 bug | Agent 从首次修复中学习 |
-| **知识丢失** | 解决方案在会话后消失 | 模式跨会话持久保存 |
-| **无个性化** | 每次都是通用回复 | Agent 适应你的工作流 |
-| **手动文档** | 你自己记录所有内容 | 自动生成技能草稿 |
-| **盲区** | 不知道什么方法有效 | 仪表盘展示效果数据 |
+每上一层都是一次判断，所以每一层都要有人点头。
 
----
+## 安装
 
-## ✨ 核心特性
+需要 Claude Code、Bash 和 `jq`。
 
-<table>
-<tr>
-<td width="50%">
-
-### 🧠 三层记忆
-灵感源自人类认知：
-- **情景记忆**: 原始事件 (7天)
-- **语义记忆**: 抽象模式 (30天)
-- **程序记忆**: 技能 (永久)
-
-</td>
-<td width="50%">
-
-### ⚡ 模式检测
-自动识别：
-- 重复的工作流
-- 常见错误解决方案
-- 高频使用的技巧
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 📊 可视化仪表盘
-实时展示：
-- 技能使用热力图
-- 检测到的模式
-- 进化进度
-
-</td>
-<td width="50%">
-
-### 🔄 质量门控
-只有验证过的知识才会被提升：
-- 3+ 次出现 → 检测到
-- 验证通过 → 批准
-- 持续使用 → 永久技能
-
-</td>
-</tr>
-</table>
-
----
-
-## 📊 可视化仪表盘
-
-实时查看你的 Agent 进化过程：
-
-<p align="center">
-  <img src="docs/dashboard-preview.png" alt="仪表盘预览" width="800" />
-</p>
-
----
-
-## 🚀 快速开始
-
-### 第一步：安装（30秒）
+**1. 装进你的项目**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash -s -- --with-hooks
+curl -fsSL https://raw.githubusercontent.com/MavCui/Auto-Evolution-Agent-Skills/main/install.sh | bash
 ```
 
-<details>
-<summary>📦 备选：手动安装</summary>
+**2. 加一个适配脚本。** Claude Code 通过[标准输入传递 JSON](https://code.claude.com/docs/en/hooks)，而采集脚本读的是命令行参数。把下面的内容存为 `.claude/skills/evolution/hooks/stdin.sh`：
 
 ```bash
-# 克隆仓库
-git clone https://github.com/MavCui/Auto-Evolution-Agent-Skills.git
+#!/bin/bash
+# Claude Code sends each event as JSON on stdin. This turns it into arguments.
+here="$(cd "$(dirname "$0")" && pwd)"
+event="$(cat)"
+get() { jq -r "$1 // empty" <<<"$event"; }
 
-# 复制到你的项目
-cp -r Auto-Evolution-Agent-Skills/skills/evolution your-project/.claude/skills/
-
-# 添加执行权限
-chmod +x your-project/.claude/skills/evolution/hooks/*.sh
+case "$(get .hook_event_name)" in
+  PreToolUse)
+    bash "$here/capture.sh" "$(get .tool_name)" "$(jq -c .tool_input <<<"$event")" ;;
+  PostToolUse)
+    bash "$here/capture.sh" post-bash "" 0 ;;
+  PostToolUseFailure)
+    error="$(get .error)"
+    code="$(sed -nE '1s/^Exit code ([0-9]+).*/\1/p' <<<"$error")"
+    [ -n "$code" ] && error="$(tail -n +2 <<<"$error")"
+    bash "$here/capture.sh" post-bash "$error" "${code:-1}" ;;
+  SessionEnd)
+    bash "$here/reflect.sh" ;;
+esac
 ```
 
-</details>
-
-### 第二步：配置 Hooks
-
-添加到你的 `.claude/settings.json`：
+**3. 在 `.claude/settings.json` 里登记**
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      {
-        "matcher": "Read|Write|Edit|Bash",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/capture.sh \"$TOOL_NAME\" \"$TOOL_INPUT\""}]
-      }
+      { "matcher": "Read|Write|Edit|Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
     ],
     "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/capture.sh post-bash \"$TOOL_OUTPUT\" \"$EXIT_CODE\""}]
-      }
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
     ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [{"type": "command", "command": "bash .claude/skills/evolution/hooks/reflect.sh"}]
-      }
+    "PostToolUseFailure": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "bash .claude/skills/evolution/hooks/stdin.sh", "timeout": 10 }] }
     ]
   }
 }
 ```
 
-### 第三步：正常工作
+请用这段配置代替自带的 `settings.example.json`，后者依赖的 shell 变量，Claude Code 并不提供。
 
-就这样！像平常一样使用 Claude Code。Auto-Evolution 在后台静默运行。
-
-### 第四步：观察进化
+**4. 清掉示例数据。** 仓库自带一批示例事件，方便预览仪表盘。第一次使用前先清空：
 
 ```bash
-# 打开仪表盘
-open .claude/skills/evolution/reports/dashboard.html
+: > .claude/skills/evolution/memory/episodes.jsonl
+echo '{"patterns": [], "updated": ""}' > .claude/skills/evolution/memory/patterns.json
 ```
 
----
+## 日常使用
 
-## 📖 使用指南
+照常工作。想回头看的时候，对 Claude 说：
 
-### 自动模式（默认）
+| 输入 | 得到 |
+|---|---|
+| `/retrospective` | 这次会话学到了什么 |
+| `/evolve` | 把草稿和模式整理成一份技能提案 |
+| `/dashboard` | 把记忆画成一页图 |
 
-安装后，一切自动发生：
+它们是写在 [`SKILL.md`](skills/evolution/SKILL.md) 里、由 Claude 执行的说明，不是独立的程序。
 
-| 发生了什么 | 触发时机 | 结果 |
-|-----------|---------|------|
-| 技能使用被追踪 | 你读取任何 `.md` 技能文件 | 记录到情景记忆 |
-| 错误被捕获 | Bash 命令失败 | 错误 + 上下文被保存 |
-| 模式被检测 | 同一动作 3+ 次 | 创建模式假设 |
-| 洞察被生成 | 会话结束 | 创建草稿 + 建议 |
+<details>
+<summary><strong>看看仪表盘</strong>（示例数据）</summary>
 
-### 手动命令
+<p align="center">
+  <img src="docs/dashboard-preview.png" alt="示例数据的仪表盘：用过 9 个技能，40 条事件，5 个模式，以及近期活动和建议" width="800">
+</p>
 
-| 命令 | 功能 | 示例 |
-|------|------|------|
-| `/retrospective` | 生成会话回顾 | "今天我学到了什么？" |
-| `/evolve` | 将模式提升为技能 | "把这个修复保存为技能" |
-| `/dashboard` | 打开可视化仪表盘 | "展示我的进化" |
+</details>
 
-### 示例会话
+<details>
+<summary><strong>磁盘上有什么</strong></summary>
 
-```
-你: 修复这个 TypeScript 错误："Object is possibly undefined"
-
-Agent: [使用可选链修复]
-
---- 3 次类似修复后 ---
-
-Agent: 💡 我注意到你已经用可选链修复了 3 次 "possibly undefined" 错误。
-       要我把这个保存为可复用的模式吗？
-
-你: 好的，创建一个技能
-
-Agent: ✅ 已创建: community/typescript-optional-chaining.md
-       下次我会立即建议这个模式。
-```
-
----
-
-## 🧠 工作原理
-
-### 进化循环
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                                                                  │
-│    📝 捕获              🔍 分析              🚀 进化             │
-│    ──────              ──────              ──────               │
-│    工具使用     →      发现模式      →     创建技能             │
-│    错误         →      检测重复      →     提升草稿             │
-│    命令         →      评估成功率    →     淘汰失败             │
-│                                                                  │
-│                         🧠 记忆                                  │
-│                         ──────                                   │
-│                  情景 → 语义 → 程序                              │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### 三层记忆
-
-| 层级 | 存储内容 | 保留时间 | 示例 |
-|------|---------|---------|------|
-| **情景** | 原始事件 | 7 天 | "14:32 使用了 layout.md" |
-| **语义** | 模式 | 30 天 | "Grid 布局需要 Flow + Sizing" |
-| **程序** | 技能 | 永久 | `responsive-grid-pattern.md` |
-
-### 质量门控
-
-知识必须证明自己才能成为永久知识：
-
-```
-[检测到]  ──3+次出现──▶  [草稿]  ──验证通过──▶  [批准]  ──持续使用──▶  [技能]
-    │                      │                      │                     │
-  发现模式              自动生成文档           人工/AI验证            永久知识
-```
-
----
-
-## ⚙️ 配置
-
-所有设置在 `evolution/config.json`：
-
-```json
-{
-  "memory": {
-    "episodic_ttl_days": 7,      // 原始事件保留时间
-    "semantic_ttl_days": 30,     // 模式保留时间
-    "pattern_threshold": 3       // 检测模式所需的出现次数
-  },
-  "evolution": {
-    "auto_draft_on_error": true,        // 错误时创建草稿
-    "auto_pattern_detection": true,     // 自动检测模式
-    "require_validation": true          // 提升前需要验证
-  }
-}
-```
-
----
-
-## 📁 项目结构
-
-```
+```text
 .claude/skills/evolution/
-│
-├── 📄 SKILL.md                 # 入口和文档
-├── ⚙️ config.json              # 所有配置
-│
-├── 🧠 memory/                  # 三层记忆系统
-│   ├── episodes.jsonl          # 第1层：原始事件
-│   ├── patterns.json           # 第2层：检测到的模式
-│   └── drafts/                 # 第3层：技能候选
-│
-├── 🪝 hooks/                   # 事件捕获系统
-│   ├── capture.sh              # 工具前后钩子
-│   ├── reflect.sh              # 会话结束分析
-│   └── lib.sh                  # 共享工具
-│
-├── 📊 reports/                 # 可视化和报告
-│   ├── dashboard.html          # 可视化仪表盘
-│   ├── improvements.md         # 改进建议
-│   └── sessions/               # 会话报告
-│
-├── 📝 templates/               # 技能模板
-│   ├── skill.md                # 通用技能模板
-│   └── error.md                # 错误解决模板
-│
-└── 🌍 community/               # 你贡献的技能
-    └── README.md               # 贡献指南
+├── SKILL.md            Claude 的入口
+├── config.json         采集设置
+├── hooks/              capture.sh, reflect.sh, lib.sh
+├── memory/
+│   ├── episodes.jsonl  原始事件
+│   ├── patterns.json   反复出现的行为
+│   └── drafts/         等你判断
+├── reports/            会话报告、dashboard.html
+├── templates/          skill.md, error.md
+└── community/          留下来的技能
 ```
 
----
-
-## 🤝 贡献
-
-### 分享你的模式
-
-发现了有用的模式？与社区分享：
-
-1. 创建 `community/{你的ID}-{模式名}.md`
-2. 使用 `templates/` 中的模板
-3. 提交 PR
-
-### 质量清单
-
-- ✅ 解决真实、可重复的问题
-- ✅ 包含触发场景（"Use when..."）
-- ✅ 有经过测试的具体示例
-- ✅ 无项目特定的硬编码值
-
----
-
-## 🗺️ 路线图
-
-- [x] **v2.0** — 三层记忆系统
-- [x] **v2.0** — 可视化仪表盘
-- [x] **v2.0** — 模式检测
-- [ ] **v2.1** — 跨项目知识同步
-- [ ] **v2.2** — LLM-as-judge 验证
-- [ ] **v2.3** — 社区知识联邦
-
----
-
-## ❓ 常见问题
-
-<details>
-<summary><strong>支持其他 AI 助手吗？</strong></summary>
-
-目前针对 Claude Code 优化，但架构设计为可移植的。欢迎为其他平台贡献！
-
 </details>
 
-<details>
-<summary><strong>数据存储在哪里？</strong></summary>
+## 使用前要知道
 
-所有数据都保存在项目的 `.claude/skills/evolution/memory/` 目录中。没有数据被发送到外部。
+- **草稿里有命令输出。** 提交前先读一遍，报错信息可能带着令牌或路径。
+- **改一项设置，空搜索才不算失败。** 自带的过滤规则匹配不上。把 `config.json` 里的这一项改成 `"ignore_command_patterns": "(^| )(rg|grep|test)( |$)"`，没搜到结果就不再生成草稿。
+- **没有东西会自动过期。** `config.json` 里的保留天数是设计目标，目前没有脚本会删除旧事件。
+- **`improvements.md` 有时不会生成。** 会话报告总会先写好；当所有失败都已对应到某个技能时，建议文件会被跳过。
 
-</details>
+## 接下来
 
-<details>
-<summary><strong>会增加多少开销？</strong></summary>
+计划中：跨项目同步、模型辅助校验、社区知识共享。想贡献技能，请看[社区指南](skills/evolution/community/README.md)；设计说明在 [ARCHITECTURE.md](skills/evolution/ARCHITECTURE.md)。
 
-极小。Hooks 是追加到 JSONL 文件的 shell 脚本。模式检测只在会话结束时运行。
-
-</details>
-
-<details>
-<summary><strong>可以临时禁用吗？</strong></summary>
-
-可以，只需从 `.claude/settings.json` 中移除 hooks。你的记忆数据会被保留。
-
-</details>
-
----
-
-## 📄 许可证
-
-MIT License — 详见 [LICENSE](LICENSE)。
-
----
-
-<p align="center">
-  <strong>停止重复解决问题，开始进化。</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills">⭐ Star</a> •
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/issues">Issues</a> •
-  <a href="https://github.com/MavCui/Auto-Evolution-Agent-Skills/pulls">PRs</a>
-</p>
+[MIT](LICENSE)
